@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pro Notepad - Chairman's Desk</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; }
+        .header { padding: 10px; background: #333; color: white; display: flex; gap: 10px; }
+        button { padding: 8px 15px; cursor: pointer; }
+        #editor { flex: 1; padding: 15px; border: none; outline: none; font-size: 16px; overflow-y: auto; white-space: pre-wrap; background: #f4f4f4; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button id="btn-new">New</button>
+        <button id="btn-open">Open</button>
+        <button id="btn-save">Save</button>
+    </div>
+    <div id="editor" contenteditable="true">স্বাগতম! ফাইল ওপেন করুন বা নতুন লিখুন...</div>
+
+    <script>
+        let currentFileHandle;
+        const editor = document.getElementById('editor');
+
+        // New Button
+        document.getElementById('btn-new').onclick = () => {
+            editor.innerText = "";
+            currentFileHandle = null;
+        };
+
+        // Open Button
+        document.getElementById('btn-open').onclick = async () => {
+            [currentFileHandle] = await window.showOpenFilePicker();
+            const file = await currentFileHandle.getFile();
+            editor.innerText = await file.text();
+        };
+
+        // Save Button
+        document.getElementById('btn-save').onclick = async () => {
+            if (!currentFileHandle) {
+                currentFileHandle = await window.showSaveFilePicker();
+            }
+            const writable = await currentFileHandle.createWritable();
+            await writable.write(editor.innerText);
+            await writable.close();
+            alert("Saved!");
+        };
+    </script>
+</body>
+</html>
+
